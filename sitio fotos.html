@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Foto-monkeys — Cámaras y Accesorios</title>
+  <meta name="description" content="Foto-monkeys: tienda en línea de cámaras y accesorios. Compra modelos reales de Canon, Nikon, Sony, Fujifilm, Panasonic, OM System y más." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0e0f10;
+      --panel: #141518;
+      --card: #191b1f;
+      --muted: #a8acb3;
+      --text: #e6e7e9;
+      --accent: #8a8f98; /* gris medio para líneas/controles */
+      --accent-strong: #c5c8ce; /* gris claro para hover */
+      --success: #86efac; /* verde suave para confirmaciones */
+      --danger: #fda4af; /* rojo suave para avisos */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 80% -10%, #1a1c21 0%, var(--bg) 50%) fixed;
+      color: var(--text);
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: saturate(140%) blur(10px);
+      background: linear-gradient(180deg, rgba(14,15,16,.85), rgba(14,15,16,.65));
+      border-bottom: 1px solid #22252a;
+    }
+    .topbar { display:flex; align-items:center; gap:16px; padding: 14px 24px; }
+    .logo { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.4px; }
+    .logo-badge { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:#202329; box-shadow: var(--shadow); }
+    .logo span { font-size: 1.15rem; }
+
+    .search { flex: 1; max-width: 520px; position:relative; }
+    .search input {
+      width:100%; padding:12px 46px; border-radius: var(--radius-lg); border:1px solid #282c33;
+      background: #14161a; color: var(--text); outline:none; box-shadow: inset 0 0 0 1px transparent, var(--shadow);
+    }
+    .search svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.6; }
+
+    .cart { margin-left:auto; display:flex; align-items:center; gap:10px; }
+    .pill { background:#202329; border:1px solid #2b2f36; padding:8px 12px; border-radius:999px; display:flex; align-items:center; gap:8px; }
+    .pill .count { background:#2a2e37; padding:2px 8px; border-radius:999px; font-weight:600; }
+
+    nav.filters { border-top:1px solid #1c1f24; border-bottom:1px solid #1c1f24; background: #101214; }
+    .filters .row { display:flex; flex-wrap:wrap; gap:14px; padding:12px 24px; align-items:center; }
+    .chip { background:#1a1d22; border:1px solid #2a2e34; padding:8px 10px; border-radius:999px; display:inline-flex; gap:8px; align-items:center; cursor:pointer; }
+    .chip input { accent-color:#bfc3ca; }
+
+    main { padding: 24px; }
+    .grid { display:grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+    .sidebar { grid-column: span 3; position: sticky; top: 96px; align-self:start; }
+    .content { grid-column: span 9; }
+
+    @media (max-width: 980px) {
+      .sidebar { grid-column: 1 / -1; position: static; }
+      .content { grid-column: 1 / -1; }
+    }
+
+    .panel { background: var(--panel); border:1px solid #23262c; border-radius: var(--radius-xl); box-shadow: var(--shadow); }
+    .panel h2 { margin:0 0 8px 0; font-size:1rem; color: var(--muted); font-weight:600; }
+    .panel .inner { padding: 18px; }
+
+    .products { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:18px; }
+    .card { background: var(--card); border:1px solid #23262c; border-radius: var(--radius-xl); overflow:hidden; display:flex; flex-direction:column; }
+    .card .thumb { height: 180px; background: linear-gradient(135deg, #1f2328, #14171b); display:grid; place-items:center; color:#aeb4bd; font-weight:600; letter-spacing:.3px; }
+    .card .body { padding:14px 14px 8px; display:flex; flex-direction:column; gap:6px; }
+    .brand { font-size:.8rem; color: var(--muted); letter-spacing:.3px; text-transform:uppercase; }
+    .title { font-size:1.05rem; font-weight:600; }
+    .features { font-size:.9rem; color:#cfd2d7; opacity:.9; }
+    .price { margin-top:6px; font-size:1.05rem; font-weight:700; }
+    .actions { display:flex; gap:10px; padding: 12px 14px 16px; margin-top:auto; }
+    .btn { flex:1; padding:10px 12px; border-radius:12px; border:1px solid #2a2f36; background:#1a1e24; color:var(--text); cursor:pointer; font-weight:600; }
+    .btn:hover { background:#20252c; border-color:#343a44; }
+    .btn.secondary { background:transparent; }
+
+    .badges { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+    .badge { font-size:.72rem; padding:4px 8px; background:#20242b; border:1px solid #2b3038; border-radius:999px; color:#c2c7ce; }
+
+    /* Drawer / Modal */
+    dialog { border:none; padding:0; background: transparent; }
+    .drawer {
+      width:min(520px, 100%); height:100vh; margin:0 0 0 auto; background: var(--panel); border-left:1px solid #2b2f36;
+      display:flex; flex-direction:column; box-shadow: var(--shadow);
+    }
+    .drawer header { position:sticky; top:0; background:#121418; border-bottom:1px solid #23262c; padding:16px; display:flex; align-items:center; justify-content:space-between; }
+    .drawer .body { padding:16px; display:flex; flex-direction:column; gap:12px; overflow:auto; }
+    .drawer .footer { margin-top:auto; padding:14px 16px; border-top:1px solid #23262c; display:flex; gap:10px; }
+
+    .cart-item { display:grid; grid-template-columns: 56px 1fr auto; gap:12px; align-items:center; background:#15181c; border:1px solid #23262c; border-radius:14px; padding:8px; }
+    .cart-item .thumb { width:56px; height:56px; background:#1f2328; border-radius:10px; display:grid; place-items:center; font-size:.8rem; color:#b3b8c1; }
+    .qty { display:flex; align-items:center; gap:6px; }
+    .qty button { width:28px; height:28px; border-radius:8px; border:1px solid #2a2f36; background:#1a1e24; color:var(--text); cursor:pointer; }
+
+    .summary { background:#15181c; border:1px solid #23262c; border-radius:14px; padding:12px; display:grid; gap:6px; }
+    .summary .row { display:flex; justify-content:space-between; color:#cfd2d7; }
+    .summary .total { font-weight:700; font-size:1.05rem; }
+
+    /* Checkout / Transacciones digitales */
+    .checkout-methods { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:10px; }
+    .method { padding:10px; background:#15181c; border:1px solid #2b2f36; border-radius:12px; display:flex; gap:10px; align-items:center; cursor:pointer; }
+    .method input { accent-color:#bfc3ca; }
+    .method[aria-checked="true"] { outline: 2px solid #3a3f49; }
+
+    .payform { margin-top:10px; display:grid; gap:10px; }
+    .payform input, .payform select {
+      width:100%; padding:12px; border-radius:12px; border:1px solid #2a2f36; background:#14161a; color:var(--text);
+    }
+    .notice { font-size:.9rem; color:#b7bbc3; }
+
+    footer { border-top:1px solid #1c1f24; color:#a9adb5; padding:24px; text-align:center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar container" role="banner">
+      <div class="logo" aria-label="Foto-monkeys">
+        <div class="logo-badge" aria-hidden="true">🐒📷</div>
+        <span>Foto‑monkeys</span>
+      </div>
+      <form class="search" role="search" onsubmit="event.preventDefault();">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="1.5"/></svg>
+        <label class="sr-only" for="q">Buscar productos</label>
+        <input id="q" name="q" type="search" placeholder="Buscar cámaras, marcas o sensores…" autocomplete="off" />
+      </form>
+      <div class="cart" role="button" aria-haspopup="dialog" aria-controls="cartDialog" onclick="openCart()">
+        <div class="pill" title="Carrito">
+          <span>Carrito</span>
+          <span class="count" id="cartCount">0</span>
+        </div>
+      </div>
+    </div>
+    <nav class="filters">
+      <div class="row container" aria-label="Filtros rápidos">
+        <label class="chip"><input type="checkbox" class="brand-filter" value="Canon"> Canon</label>
+        <label class="chip"><input type="checkbox" class="brand-filter" value="Nikon"> Nikon</label>
+        <label class="chip"><input type="checkbox" class="brand-filter" value="Sony"> Sony</label>
+        <label class="chip"><input type="checkbox" class="brand-filter" value="Fujifilm"> Fujifilm</label>
+        <label class="chip"><input type="checkbox" class="brand-filter" value="Panasonic"> Panasonic</label>
+        <label class="chip"><input type="checkbox" class="brand-filter" value="OM System"> OM System</label>
+        <label class="chip"><input type="checkbox" class="brand-filter" value="Leica"> Leica</label>
+        <label class="chip"><input type="checkbox" class="sensor-filter" value="Full Frame"> Full Frame</label>
+        <label class="chip"><input type="checkbox" class="sensor-filter" value="APS-C"> APS‑C</label>
+        <label class="chip"><input type="checkbox" class="sensor-filter" value="Micro Four Thirds"> Micro 4/3</label>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <aside class="sidebar">
+        <div class="panel">
+          <div class="inner">
+            <h2>Rango de precio</h2>
+            <input id="priceRange" type="range" min="500" max="7000" value="7000" step="50" oninput="updateMaxPrice(this.value)">
+            <div class="badges">
+              <span class="badge">Hasta <strong id="maxPrice">$7000</strong></span>
+              <span class="badge">Envío gratuito</span>
+              <span class="badge">Garantía 2 años</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:14px;">
+          <div class="inner">
+            <h2>Ordenar por</h2>
+            <select id="sortBy" onchange="renderProducts()">
+              <option value="featured">Destacados</option>
+              <option value="priceAsc">Precio: bajo a alto</option>
+              <option value="priceDesc">Precio: alto a bajo</option>
+              <option value="brand">Marca</option>
+            </select>
+          </div>
+        </div>
+      </aside>
+
+      <section class="content" aria-live="polite">
+        <div class="panel">
+          <div class="inner">
+            <h2 style="font-size:1.3rem; color:#cfd2d7; margin-bottom:10px;">Cámaras destacadas</h2>
+            <div id="products" class="products" aria-label="Listado de productos"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    © <span id="year"></span> Foto‑monkeys · Marcas y modelos son propiedad de sus respectivos titulares. Sitio demostrativo, sin procesamiento real de pagos.
+  </footer>
+
+  <!-- Drawer: Carrito -->
+  <dialog id="cartDialog" aria-label="Carrito de compras">
+    <div class="drawer" role="document">
+      <header>
+        <strong>Tu carrito</strong>
+        <button class="btn secondary" onclick="closeCart()">Cerrar</button>
+      </header>
+      <div class="body">
+        <div id="cartItems" class="vstack" aria-live="polite"></div>
+        <div class="summary" aria-label="Resumen">
+          <div class="row"><span>Subtotal</span><span id="subTotal">$0</span></div>
+          <div class="row"><span>Envío</span><span>Gratis</span></div>
+          <div class="row total"><span>Total</span><span id="grandTotal">$0</span></div>
+        </div>
+
+        <section class="panel" style="margin-top:12px;">
+          <div class="inner">
+            <h2>Transacciones digitales</h2>
+            <p class="notice">Selecciona un método de pago. Este es un flujo de ejemplo (no procesa pagos reales).</p>
+            <div class="checkout-methods" role="radiogroup" aria-label="Métodos de pago">
+              <label class="method"><input type="radio" name="pm" value="card" checked> Tarjeta</label>
+              <label class="method"><input type="radio" name="pm" value="paypal"> PayPal</label>
+              <label class="method"><input type="radio" name="pm" value="crypto"> Cripto</label>
+            </div>
+
+            <form id="payCard" class="payform" autocomplete="on">
+              <input placeholder="Titular" required>
+              <input placeholder="Número de tarjeta" inputmode="numeric" maxlength="19" oninput="formatCard(this)" required>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <input placeholder="MM/AA" maxlength="5" oninput="formatExpiry(this)" required>
+                <input placeholder="CVC" maxlength="4" inputmode="numeric" required>
+              </div>
+              <button type="button" class="btn" onclick="fakePay('Tarjeta')">Pagar ahora</button>
+            </form>
+
+            <form id="payPayPal" class="payform" style="display:none;">
+              <input type="email" placeholder="Correo de PayPal" required>
+              <button type="button" class="btn" onclick="fakePay('PayPal')">Continuar con PayPal</button>
+            </form>
+
+            <form id="payCrypto" class="payform" style="display:none;">
+              <select>
+                <option>Selecciona red</option>
+                <option>BTC (Lightning)</option>
+                <option>ETH (ERC-20)</option>
+                <option>USDT (TRC-20)</option>
+              </select>
+              <input placeholder="Tu wallet (opcional)">
+              <button type="button" class="btn" onclick="fakePay('Cripto')">Generar solicitud</button>
+            </form>
+          </div>
+        </section>
+      </div>
+      <div class="footer">
+        <button class="btn secondary" onclick="clearCart()">Vaciar</button>
+        <button class="btn" onclick="closeCart()">Seguir comprando</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const productsData = [
+      { id: 'canon-r6m2', brand: 'Canon', model: 'EOS R6 Mark II', sensor: 'Full Frame', price: 2499, features: ['24MP', 'IBIS', '4K60'], thumb: 'Canon R6 II' },
+      { id: 'canon-r7', brand: 'Canon', model: 'EOS R7', sensor: 'APS-C', price: 1399, features: ['32MP', 'IBIS', '4K60'], thumb: 'Canon R7' },
+      { id: 'nikon-z6ii', brand: 'Nikon', model: 'Z6 II', sensor: 'Full Frame', price: 1996, features: ['24MP', 'IBIS', '4K60'], thumb: 'Nikon Z6 II' },
+      { id: 'nikon-z8', brand: 'Nikon', model: 'Z8', sensor: 'Full Frame', price: 3996, features: ['45MP', '8K', 'Pro'], thumb: 'Nikon Z8' },
+      { id: 'sony-a7iv', brand: 'Sony', model: 'α7 IV', sensor: 'Full Frame', price: 2498, features: ['33MP', 'IBIS', '4K60'], thumb: 'Sony A7 IV' },
+      { id: 'sony-a7c2', brand: 'Sony', model: 'α7C II', sensor: 'Full Frame', price: 2198, features: ['33MP', 'Compacta', 'IBIS'], thumb: 'Sony A7C II' },
+      { id: 'fujifilm-xt5', brand: 'Fujifilm', model: 'X‑T5', sensor: 'APS-C', price: 1699, features: ['40MP', 'IBIS', '6.2K'], thumb: 'Fujifilm X‑T5' },
+      { id: 'panasonic-s5ii', brand: 'Panasonic', model: 'Lumix S5 II', sensor: 'Full Frame', price: 1997, features: ['24MP', 'PDAF', '6K'], thumb: 'Lumix S5 II' },
+      { id: 'om-1mk2', brand: 'OM System', model: 'OM‑1 Mark II', sensor: 'Micro Four Thirds', price: 2399, features: ['20MP', 'IP53', '120fps'], thumb: 'OM‑1 II' },
+      { id: 'leica-q3', brand: 'Leica', model: 'Q3', sensor: 'Full Frame', price: 5995, features: ['60MP', 'Fijo 28mm', 'Maestra'], thumb: 'Leica Q3' }
+    ];
+
+    const state = {
+      q: '',
+      maxPrice: 7000,
+      brands: new Set(),
+      sensors: new Set(),
+      sortBy: 'featured',
+      cart: [] // {id, qty}
+    };
+
+    const $ = (s, r=document) => r.querySelector(s);
+    const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+    function currency(n){ return new Intl.NumberFormat('es-MX', { style:'currency', currency:'USD' }).format(n); }
+
+    function updateMaxPrice(v){ state.maxPrice = +v; $('#maxPrice').textContent = currency(+v); renderProducts(); }
+
+    $('#q').addEventListener('input', (e)=>{ state.q = e.target.value.toLowerCase(); renderProducts(); });
+    $$('#sortBy').forEach?.(()=>{}); // noop to satisfy some linters
+    $('#sortBy').addEventListener('change', (e)=>{ state.sortBy = e.target.value; });
+
+    $$('.brand-filter').forEach(cb => cb.addEventListener('change', (e)=>{
+      e.target.checked ? state.brands.add(e.target.value) : state.brands.delete(e.target.value);
+      renderProducts();
+    }));
+    $$('.sensor-filter').forEach(cb => cb.addEventListener('change', (e)=>{
+      e.target.checked ? state.sensors.add(e.target.value) : state.sensors.delete(e.target.value);
+      renderProducts();
+    }));
+
+    function sortProducts(list){
+      const key = state.sortBy;
+      if(key==='priceAsc') return list.sort((a,b)=>a.price-b.price);
+      if(key==='priceDesc') return list.sort((a,b)=>b.price-a.price);
+      if(key==='brand') return list.sort((a,b)=> (a.brand+a.model).localeCompare(b.brand+b.model));
+      return list; // featured
+    }
+
+    function matchesFilters(p){
+      const inBrand = state.brands.size? state.brands.has(p.brand) : true;
+      const inSensor = state.sensors.size? state.sensors.has(p.sensor) : true;
+      const inPrice = p.price <= state.maxPrice;
+      const inQuery = state.q ? (p.brand+" "+p.model+" "+p.sensor).toLowerCase().includes(state.q) : true;
+      return inBrand && inSensor && inPrice && inQuery;
+    }
+
+    function renderProducts(){
+      const wrap = $('#products');
+      wrap.innerHTML = '';
+      const list = sortProducts(productsData.filter(matchesFilters));
+      if(list.length===0){
+        wrap.innerHTML = `<div class="notice">No hay resultados. Intenta limpiar filtros o subir el precio máximo.</div>`;
+        return;
+      }
+      list.forEach(p=>{
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="thumb" aria-label="${p.brand} ${p.model}">${p.thumb}</div>
+          <div class="body">
+            <div class="brand">${p.brand} · ${p.sensor}</div>
+            <div class="title">${p.model}</div>
+            <div class="features">${p.features.join(' · ')}</div>
+            <div class="badges">
+              <span class="badge">Stock</span>
+              <span class="badge">Devolución 30d</span>
+            </div>
+            <div class="price">${currency(p.price)}</div>
+          </div>
+          <div class="actions">
+            <button class="btn" aria-label="Agregar ${p.model} al carrito" onclick="addToCart('${p.id}')">Agregar</button>
+            <button class="btn secondary" onclick="quickView('${p.id}')">Detalles</button>
+          </div>`;
+        wrap.appendChild(card);
+      });
+    }
+
+    function addToCart(id){
+      const item = state.cart.find(i=>i.id===id);
+      if(item) item.qty++; else state.cart.push({id, qty:1});
+      updateCartUI();
+    }
+
+    function removeFromCart(id){
+      state.cart = state.cart.filter(i=>i.id!==id);
+      updateCartUI();
+    }
+
+    function changeQty(id, delta){
+      const it = state.cart.find(i=>i.id===id); if(!it) return;
+      it.qty = Math.max(1, it.qty + delta);
+      updateCartUI();
+    }
+
+    function updateCartUI(){
+      const count = state.cart.reduce((a,b)=>a+b.qty,0);
+      $('#cartCount').textContent = count;
+      const wrap = $('#cartItems');
+      wrap.innerHTML = '';
+      let subtotal = 0;
+      state.cart.forEach(it=>{
+        const p = productsData.find(x=>x.id===it.id);
+        subtotal += p.price * it.qty;
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `
+          <div class="thumb">${p.brand}</div>
+          <div>
+            <div style="font-weight:600;">${p.model}</div>
+            <div class="notice">${p.sensor} · ${currency(p.price)}</div>
+            <div class="qty">
+              <button aria-label="Quitar uno" onclick="changeQty('${it.id}', -1)">−</button>
+              <span>${it.qty}</span>
+              <button aria-label="Agregar uno" onclick="changeQty('${it.id}', 1)">+</button>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div><strong>${currency(p.price*it.qty)}</strong></div>
+            <button class="btn secondary" onclick="removeFromCart('${it.id}')">Eliminar</button>
+          </div>`;
+        wrap.appendChild(row);
+      });
+      $('#subTotal').textContent = currency(subtotal);
+      $('#grandTotal').textContent = currency(subtotal);
+    }
+
+    function openCart(){ $('#cartDialog').showModal(); }
+    function closeCart(){ $('#cartDialog').close(); }
+    function clearCart(){ state.cart = []; updateCartUI(); }
+
+    function quickView(id){
+      const p = productsData.find(x=>x.id===id);
+      alert(`${p.brand} ${p.model}\n\nSensor: ${p.sensor}\nCaracterísticas: ${p.features.join(' · ')}\nPrecio: ${currency(p.price)}`);
+    }
+
+    // Métodos de pago UI
+    $$('input[name="pm"]').forEach(r => r.addEventListener('change', ()=>{
+      $('#payCard').style.display = r.value==='card' && r.checked ? 'grid' : 'none';
+      $('#payPayPal').style.display = r.value==='paypal' && r.checked ? 'grid' : 'none';
+      $('#payCrypto').style.display = r.value==='crypto' && r.checked ? 'grid' : 'none';
+    }));
+
+    function fakePay(method){
+      const total = $('#grandTotal').textContent;
+      alert(`(Demo) Pago por ${method} iniciado. Total ${total}.\nNo se procesa ningún cobro real.`);
+    }
+
+    function formatCard(el){
+      el.value = el.value.replace(/\D/g,'').slice(0,16).replace(/(.{4})/g,'$1 ').trim();
+    }
+    function formatExpiry(el){
+      el.value = el.value.replace(/\D/g,'').slice(0,4).replace(/(\d{2})(\d{0,2})/, '$1/$2');
+    }
+
+    // Init
+    document.addEventListener('DOMContentLoaded', ()=>{
+      renderProducts();
+      updateCartUI();
+      $('#year').textContent = new Date().getFullYear();
+    });
+  </script>
+</body>
+</html>
